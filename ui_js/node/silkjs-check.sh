@@ -59,5 +59,11 @@ done
 echo "fixtures/net.js ($backend, SilkJS) passed"
 exec 3>&-
 wait "$server" || true
-# Not yet on SilkJS: the dev server (AsyncFunction constructor) and
-# --image (V8 code caches).
+# The launcher's watch mode, and the @silkui/vite dev server (hot replacement
+# and a full reload). Vite itself runs on Node; the app realms run on SilkJS.
+(cd ../app && "${VEL:-vel}" build --target app --backend="$backend" -O3 --cfg allocChecks)
+node ../app/watch-test.mjs ../app/.vel-cache/out/app
+echo "watch mode ($backend, SilkJS) passed"
+node ../app/dev-test.mjs ../app/.vel-cache/out/app "$work/js"
+echo "dev server ($backend, SilkJS) passed"
+# Not yet on SilkJS: --image (V8 code caches).
